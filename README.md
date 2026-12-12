@@ -7,10 +7,14 @@ Progress belajar security — catatan per pertemuan. Tiap catatan diambil dari d
 | # | Topik | Catatan | Status |
 |---|-------|---------|--------|
 | 01 | Cyber Security Fundamentals | [pertemuan01.md](pertemuan01.md) | ✅ selesai |
+| 02 | Networking & Linux Fundamentals | [pertemuan02.md](pertemuan02.md) | ✅ selesai |
 
 ## Struktur
 
-- `pertemuanNN.md` — satu file per sesi: peta materi, poin slide + penjelasan + contoh, latihan, quiz, glosarium, sumber.
+- `pertemuanNN.md` — satu file per sesi: peta materi, poin slide + penjelasan + contoh, lab, latihan, quiz, glosarium, sumber.
+- `pdf/` — deck materi asli (jangan diedit).
+- `ss/` — bukti screenshot lab (lihat [ss/README.md](ss/README.md)).
+- `lab/` — transcript output & file kerja lab.
 - Contoh kode & skenario pakai stack yang familiar (Node/Express + PostgreSQL) biar nyambung ke kerjaan sehari-hari.
 
 ## Konvensi catatan
