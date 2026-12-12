@@ -1,2 +1,22 @@
 # it-learning
-progress belajar security
+
+Progress belajar security — catatan per pertemuan. Tiap catatan diambil dari deck materi (poin asli di-quote), lalu ditambah penjelasan lebih dalam, contoh konkret, latihan, dan quiz buat recall.
+
+## Daftar pertemuan
+
+| # | Topik | Catatan | Status |
+|---|-------|---------|--------|
+| 01 | Cyber Security Fundamentals | [pertemuan01.md](pertemuan01.md) | ✅ selesai |
+
+## Struktur
+
+- `pertemuanNN.md` — satu file per sesi: peta materi, poin slide + penjelasan + contoh, latihan, quiz, glosarium, sumber.
+- Contoh kode & skenario pakai stack yang familiar (Node/Express + PostgreSQL) biar nyambung ke kerjaan sehari-hari.
+
+## Konvensi catatan
+
+- **Poin slide** dikutip apa adanya di blockquote, biar gampang dicek ke materi aslinya.
+- **Penjelasan** = versi lebih dalam, bukan sekadar ulang kalimat slide.
+- **Contoh** = kasus konkret + dampak + kontrol.
+- Klaim eksternal (CVE, versi, hukum) dicantumkan sumbernya; yang belum dicek ditandai *[belum diverifikasi]*.
+- Semua contoh serangan cuma buat lab sendiri / target dengan izin.
