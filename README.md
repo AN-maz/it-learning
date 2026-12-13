@@ -1,6 +1,6 @@
 # it-learning
 
-Progress belajar security — catatan per pertemuan. Tiap catatan diambil dari deck materi (poin asli di-quote), lalu ditambah penjelasan lebih dalam, contoh konkret, latihan, dan quiz buat recall.
+Progress Purwa belajar security — catatan per pertemuan. Tiap catatan diambil dari deck materi (poin asli di-quote), lalu ditambah penjelasan lebih dalam, contoh konkret, latihan, dan quiz buat recall.
 
 ## Daftar pertemuan
 
