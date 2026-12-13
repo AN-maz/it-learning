@@ -608,7 +608,7 @@ ip -br addr
 
 Harus kelihatan: `lo` (127.0.0.1/8) dan `eth0` dengan IP `172.17.0.x/16` + state `UP`.
 
-📸 `ss/02-a1-ip-addr.png`
+![A1 — `ip -br addr`: eth0 172.17.0.x/16, state UP](ss/02-a1-ip-addr.png)
 
 ### A2. Routing / default gateway
 
@@ -618,7 +618,7 @@ ip route
 
 Harus kelihatan: baris `default via 172.17.0.1 dev eth0` (gateway = host Docker) dan baris `172.17.0.0/16 ... src 172.17.0.x`.
 
-📸 `ss/02-a2-ip-route.png`
+![A2 — `ip route`: default via 172.17.0.1 dev eth0](ss/02-a2-ip-route.png)
 
 ### A3. ARP cache / neighbor
 
@@ -630,7 +630,9 @@ ip neigh
 
 `ip neigh` pertama bisa **kosong** (belum ada traffic). Setelah ping, muncul `172.17.0.1 dev eth0 lladdr xx:xx:... REACHABLE` — itu bukti ARP bekerja (dan di sinilah ARP spoofing mengubah MAC).
 
-📸 `ss/02-a3-ip-neigh.png` (screenshot yang **sudah ada** MAC-nya, bukan yang kosong)
+![A3 — `ip neigh` setelah ping: MAC gateway + REACHABLE](ss/02-a3-ip-neigh.png)
+
+> screenshot yang **sudah ada** MAC-nya, bukan yang kosong
 
 ### A4. Ping IP vs ping domain
 
@@ -641,7 +643,7 @@ ping -c 4 example.com
 
 Bandingkan: yang kedua menampilkan `PING example.com (104.20.23.154)` — artinya domain **di-resolve dulu** ke IP, baru ping. Kalau ping IP sukses tapi ping domain gagal → DNS bermasalah.
 
-📸 `ss/02-a4-ping-ip-domain.png`
+![A4 — ping 1.1.1.1 vs ping example.com (domain di-resolve dulu)](ss/02-a4-ping-ip-domain.png)
 
 ### A5. DNS: resolver sistem vs query langsung
 
@@ -654,7 +656,7 @@ cat /etc/resolv.conf
 
 `getent` pakai resolver sistem (`/etc/resolv.conf`); `dig @1.1.1.1` nanya langsung ke Cloudflare — hasil bisa beda (cache/TTL/GeoDNS).
 
-📸 `ss/02-a5-dns.png`
+![A5 — getent, dig, dig @1.1.1.1, /etc/resolv.conf](ss/02-a5-dns.png)
 
 ### A6. Capture ICMP di tshark
 
@@ -668,7 +670,7 @@ cat /tmp/icmp.txt
 
 Harus kelihatan 8 baris (4 request + 4 reply). `icmp.type 8` = echo request, `0` = echo reply. **Ini bukti "ping itu ICMP"**, bukan TCP.
 
-📸 `ss/02-a6-tshark-icmp.png`
+![A6 — tshark: icmp.type 8 (request) & 0 (reply)](ss/02-a6-tshark-icmp.png)
 
 > Kenapa `TP=$!` + `kill -INT` + `wait`: tshark nulis ke file dengan buffer, jadi kalau langsung `cat` hasilnya kosong. SIGINT bikin dia flush + tutup file. (Ini pitfall nyata yang aku kena waktu nyiapin lab.)
 
@@ -684,7 +686,7 @@ cat /tmp/dns.txt
 
 Harus kelihatan minimal 2 baris: query (dst 1.1.1.1, `example.com`) dan response (src 1.1.1.1, `dns.a` = IP hasil).
 
-📸 `ss/02-a7-tshark-dns.png`
+![A7 — tshark: DNS query + dns.a response](ss/02-a7-tshark-dns.png)
 
 ### A8. Capture TCP + HTTP
 
@@ -698,7 +700,7 @@ cat /tmp/tcp.txt | head -12
 
 Yang harus kelihatan: `S` (SYN) → `AS` (SYN-ACK) → `A` (ACK) = **3-way handshake**, lalu baris `GET` + `example.com` = request HTTP, dan `F` di akhir = koneksi ditutup.
 
-📸 `ss/02-a8-tshark-tcp-http.png`
+![A8 — tshark: SYN / SYN-ACK / ACK + GET example.com](ss/02-a8-tshark-tcp-http.png)
 
 ### A9. Port yang listen
 
@@ -712,7 +714,7 @@ curl -sI http://localhost:8080 | head -3
 
 `ss` pertama kosong/nyaris kosong (nggak ada service). Setelah HTTP server jalan: `tcp LISTEN 0.0.0.0:8080 users:(("python3",...))`. Ini cara ngecek port kebuka **dan** proses pemiliknya.
 
-📸 `ss/02-a9-ss-port.png`
+![A9 — `ss -tulpn`: :8080 LISTEN milik python3](ss/02-a9-ss-port.png)
 
 ### A10. Scan port dengan nmap
 
@@ -722,7 +724,7 @@ nmap -Pn -p 22,80,443 --open example.com
 
 Harus kelihatan `80/tcp open http` dan `443/tcp open https`. `-Pn` = jangan ping dulu (banyak host blokir ICMP), `--open` = tampilkan yang terbuka saja.
 
-📸 `ss/02-a10-nmap.png`
+![A10 — nmap: 80/tcp & 443/tcp open](ss/02-a10-nmap.png)
 
 ---
 
@@ -738,7 +740,7 @@ ls -l
 
 Harus kelihatan `-rw-r--r-- 1 root root 0 ... catatan.txt` → default 644 (karena `umask 022`).
 
-📸 `ss/02-b1-file.png`
+![B1 — `ls -l`: catatan.txt default 644](ss/02-b1-file.png)
 
 ### B2. Identitas user
 
@@ -749,7 +751,7 @@ id
 
 Di container: `root` dan `uid=0(root) gid=0(root)`. Ini contoh "kerja sebagai root" — nyambung ke least privilege.
 
-📸 `ss/02-b2-whoami-id.png`
+![B2 — `whoami` & `id`: uid=0(root)](ss/02-b2-whoami-id.png)
 
 ### B3. Permission 640 + verifikasi
 
@@ -762,7 +764,7 @@ stat -c '%a %U:%G %n' catatan.txt
 
 `ls -l` harus jadi `-rw-r-----`, `stat` nunjukin `(0640/-rw-r-----)` + `Uid: (0/root) Gid: (0/root)`. Baris terakhir mempersingkat jadi `640 root:root catatan.txt`.
 
-📸 `ss/02-b3-chmod-stat.png`
+![B3 — chmod 640 + `ls -l` + `stat`](ss/02-b3-chmod-stat.png)
 
 ### B4. Bukti "Permission denied" (least privilege)
 
@@ -774,7 +776,7 @@ su - labuser -c 'cat /root/lab-linux/catatan.txt'
 
 Harus kelihatan `uid=1001(labuser)` lalu `cat: /root/lab-linux/catatan.txt: Permission denied` — user biasa nggak bisa nembus home root.
 
-📸 `ss/02-b4-permission-denied.png`
+![B4 — `su labuser` → Permission denied](ss/02-b4-permission-denied.png)
 
 ### B5. Dua pesan error + exit code
 
@@ -787,7 +789,7 @@ cat error-command.txt
 
 Harus kelihatan: `command not found` dengan `exit=127`, lalu `No such file or directory` dengan `exit=1`, lalu isi file error.
 
-📸 `ss/02-b5-error-exit.png`
+![B5 — exit 127 (command not found) & exit 1 (No such file)](ss/02-b5-error-exit.png)
 
 ### B6. Cari isi & file
 
@@ -800,7 +802,7 @@ ls -l /root/lab-linux
 
 `grep -n` kasih nomor baris; `find` nemu semua `.txt`; `2>/dev/null` buang error permission dari folder lain (biar output bersih buat SS).
 
-📸 `ss/02-b6-grep-find.png`
+![B6 — `grep -n` & `find ~ -name '*.txt'`](ss/02-b6-grep-find.png)
 
 ### B7. Baca sebagian file
 
@@ -812,7 +814,7 @@ wc -l catatan.txt
 
 `head` = awal, `tail` = akhir, `wc -l` = jumlah baris. Ini yang dipakai buat baca log panjang tanpa `cat` semua.
 
-📸 `ss/02-b7-head-tail.png`
+![B7 — `head` / `tail` / `wc -l`](ss/02-b7-head-tail.png)
 
 ---
 

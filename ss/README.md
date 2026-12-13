@@ -2,6 +2,8 @@
 
 Folder bukti screenshot buat lab pertemuan 02 (dan pertemuan berikutnya). Screenshot harus **memuat command + output-nya**, bukan cuma output, supaya bisa dicek tanpa nebak.
 
+Semua screenshot pertemuan 02 sudah di-embed langsung di [../pertemuan02.md](../pertemuan02.md) (satu gambar per langkah A1–A10 dan B1–B7), jadi checklist di bawah ini statusnya = terpasang. PNG disimpan dalam palet 128 warna (lossless-visible: PSNR > 40 dB, ~200 KB total untuk 17 file) supaya repo tetap ringan.
+
 ## Checklist pertemuan 02
 
 | # | File | Langkah | Yang wajib kelihatan |
