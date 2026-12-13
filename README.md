@@ -8,6 +8,7 @@ Progress belajar security — catatan per pertemuan. Tiap catatan diambil dari d
 |---|-------|---------|--------|
 | 01 | Cyber Security Fundamentals | [pertemuan01.md](pertemuan01.md) | ✅ selesai |
 | 02 | Networking & Linux Fundamentals | [pertemuan02.md](pertemuan02.md) | ✅ selesai |
+| 03 | Pengantar Peretasan Etis + Lab DVWA | [pertemuan03.md](pertemuan03.md) | ✅ teori + lab terverifikasi |
 
 ## Struktur
 

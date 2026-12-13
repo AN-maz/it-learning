@@ -30,3 +30,20 @@ Folder bukti screenshot buat lab pertemuan 02 (dan pertemuan berikutnya). Screen
 - Terminal di-resize secukupnya biar teks nggak kepotong; jangan crop sampai command hilang.
 - Commit sekali di akhir setelah semua langkah selesai (`git add ss/`).
 - Jangan simpan screenshot yang berisi data sensitif (token, password, IP publik pribadi).
+
+## Checklist pertemuan 03 (DVWA)
+
+| # | File | Yang wajib kelihatan |
+|---|------|---------------------|
+| 1 | `03-a1-docker-run.png` | `docker run` + log `DVWA ready` |
+| 2 | `03-a2-login.png` | halaman login DVWA |
+| 3 | `03-a3-setup-db.png` | "Database has been created" |
+| 4 | `03-a4-security-low.png` | DVWA Security = low |
+| 5 | `03-a5-sqli-normal.png` | `id=1` → admin |
+| 6 | `03-a6-sqli-union.png` | dump user + hash |
+| 7 | `03-a7-md5-crack.png` | `printf 'password' \| md5sum` cocok |
+| 8 | `03-a8-cmd-injection.png` | `uid=33(www-data)` |
+| 9 | `03-a9-xss.png` | `Hello alert(1)` / popup |
+| 10 | `03-a10-impossible.png` | payload ditolak di Impossible |
+| 11 | `03-a11-view-source.png` | source low vs impossible |
+| 12 | `03-a12-docker-ps.png` | `docker ps` / `docker logs` |
