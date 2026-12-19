@@ -25,12 +25,14 @@ Modul yang mendasari sertifikat ini ada di [cyber-academy/](cyber-academy/) — 
 | 01 | Cyber Security Fundamentals | [pertemuan01.md](pertemuan01.md) | ✅ selesai |
 | 02 | Networking & Linux Fundamentals | [pertemuan02.md](pertemuan02.md) | ✅ selesai |
 | 03 | Pengantar Peretasan Etis + Lab DVWA | [pertemuan03.md](pertemuan03.md) | ✅ teori + lab terverifikasi |
-| 04 | Cyber Academy — *Introduction to Information Security* (pengertian security, CIA triad, kontrol, 3 pilar, mengapa penting) | [01-introduction](cyber-academy/01-introduction.md) · [02-cia](cyber-academy/02-cia.md) | ✅ selesai + 🎓 bersertifikat |
+| 04 | Bandit Lab — OverTheWire *Bandit* Wargame (Level 0 → 15, 3 fase: dasar file, pencarian & teks, kripto & jaringan) | [pertemuan04.md](pertemuan04.md) · [bandit-lab/](bandit-lab/) | ✅ selesai lv0–15 · pass terverifikasi via SSH |
+| 05 | Cyber Academy — *Introduction to Information Security* (pengertian security, CIA triad, kontrol, 3 pilar, mengapa penting) | [01-introduction](cyber-academy/01-introduction.md) · [02-cia](cyber-academy/02-cia.md) | ✅ selesai + 🎓 bersertifikat |
 
 ## Struktur
 
 - `pertemuanNN.md` — catatan per sesi: peta materi, poin slide + penjelasan + contoh, lab, latihan, quiz, glosarium, sumber.
 - `cyber-academy/` — modul kursus **Cyber Academy** *"Introduction to Information Security"*: [01-introduction](cyber-academy/01-introduction.md) (pengertian, analogi, manfaat, kontrol, 3 pilar) · [02-cia](cyber-academy/02-cia.md) (CIA Triangle + Smishing) · sertifikat (PNG + PDF).
+- `bandit-lab/` — catatan per-level wargame [OverTheWire Bandit](http://overthewire.org/wargames/bandit) (lv1–lv5, lv12 + `pass.md`); ringkasan 15 lab (0 → 15) ada di [pertemuan04.md](pertemuan04.md).
 - `pdf/` — deck materi asli (jangan diedit).
 - `ss/` — bukti screenshot lab (lihat [ss/README.md](ss/README.md)).
 - `lab/` — transcript output & file kerja lab.
