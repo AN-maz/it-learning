@@ -24,4 +24,4 @@ Alternatif: `cat -- "--spaces in this filename--"` (flag `--` = "setelah ini sem
 
 ---
 
-pass: cat "./--spaces in this filename--"
+pass: 7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME
