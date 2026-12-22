@@ -1,10 +1,17 @@
 # Pertemuan 04 — Bandit Lab (Level 0 → 15)
 
+> **Revisi (22 Des 2026):** setiap lab ditambah rincian penjelasan tiap perintah Linux, per langkah.
+
 ## Cara main
 
 ```bash
 ssh banditN@bandit.labs.overthewire.org -p 2220
 ```
+
+**Rincian tiap perintah:**
+- `ssh` — *Secure Shell*: program untuk terhubung ke komputer lain lewat jaringan secara terenkripsi.
+- `banditN@bandit.labs.overthewire.org` — format `user@host`: masuk sebagai user `banditN` ke mesin `bandit.labs.overthewire.org`.
+- `-p 2220` — flag port: server Bandit melayani SSH di port 2220 (port SSH default umumnya 22).
 
 Setiap kali nemu password baru → login ke level berikutnya, terus begitu sampai tamat. Password tiap level **berubah-ubah** antar akun — simpan di `bandit-lab/pass.md` begitu ketemu.
 
@@ -18,7 +25,7 @@ Setiap kali nemu password baru → login ke level berikutnya, terus begitu sampa
 | **Fase 2** — Pencarian & manipulasi teks | 5 → 10 | saring file, saring baris, ekstrak string | `find`, `grep`, `sort`, `uniq`, `strings` |
 | **Fase 3** — Kripto & jaringan | 10 → 15 | decode, unpack berlapis, SSH key, netcat, SSL | `base64`, `tr`, `xxd`, `gunzip`, `ssh -i`, `nc`, `openssl` |
 
-### Logbook password (akun lo)
+### Logbook password (akun kamu)
 
 Kunci baca `pass.md`: baris `lvN: X` artinya **X = password untuk login ke `banditN`**.
 
@@ -59,6 +66,11 @@ ls
 cat readme
 ```
 
+**Rincian tiap perintah:**
+- `ssh bandit0@... -p 2220` — sama dengan pola di bagian Cara main: masuk sebagai `bandit0` (password `bandit0` diberikan di halaman game).
+- `ls` — *list*: menampilkan isi direktori saat ini (nama file & folder).
+- `cat readme` — `cat` = menampilkan isi file ke layar; di sini membaca file bernama `readme` di direktori saat ini (tanpa ekstensi).
+
 **Penjelasan:** level 0 murni uji koneksi SSH — belum ada jebakan. Setelah `cat readme`, salin password-nya dan login ke bandit1.
 
 **Pass:** `<pass bandit1 — belum tersimpan, isi dari cat readme>`
@@ -80,6 +92,11 @@ cat ./-
 # Cara 2: full path
 cat /home/bandit1/-
 ```
+
+**Rincian tiap perintah:**
+- `ssh bandit1@... -p 2220` — masuk ke level 1 (password = password yang ditemukan di level 0).
+- `cat ./-` — `./` artinya "direktori ini"; dengan awalan `./`, shell dipaksa memperlakukan `-` sebagai **path file**, bukan option command.
+- `cat /home/bandit1/-` — alternatif: *full path* dari root filesystem — `/home/bandit1/` adalah home directory user `bandit1`.
 
 **Penjelasan:** dengan `./` di depan, bash paham bahwa `-` itu **path file**, bukan option command. `./-` = "file `-` di direktori ini".
 
@@ -106,6 +123,12 @@ cat ./--spaces\ in\ this\ filename--
 cat --sp[TAB]
 ```
 
+**Rincian tiap perintah:**
+- `ls` — lihat dulu nama file yang tepat (namanya mengandung spasi).
+- `cat "./--spaces in this filename--"` — **quotes** (`"..."`): semua teks di dalamnya, termasuk spasi, diperlakukan sebagai **satu argumen utuh**.
+- `cat ./--spaces\ in\ this\ filename--` — alternatif: **backslash** `\` di depan tiap spasi "menonaktifkan" spasi tersebut sehingga tidak jadi pemisah argumen.
+- `cat --sp[TAB]` — *tab completion*: ketik sebagian awal nama, tekan **TAB**, shell melengkapkan otomatis menjadi nama file utuh.
+
 **Penjelasan:** dua jebakan sekaligus — ada **spasi** (wajib di-quote/escape) dan nama mulai dengan `--` (bisa dianggap flag, diatasi dengan `./`). Quotes bikin spasi jadi satu argumen utuh; `./` bikin `--` tidak dianggep option.
 
 **Pass:** `7ZZ2LFrykP2zEyvBl4m3clcL7tGYJPME`
@@ -128,6 +151,11 @@ cat .hidden
 # (nama file-nya bisa juga "...Hiding-From-You" — cek hasil ls -la)
 ```
 
+**Rincian tiap perintah:**
+- `cd inhere` — *change directory*: masuk ke dalam folder `inhere`, sehingga perintah berikutnya dijalankan di dalam folder itu.
+- `ls -la` — `ls` + dua flag: `-l` = daftar *detail* (permission, owner, ukuran, tanggal ubah terakhir); `-a` = *all*, tampilkan **termasuk file hidden** (nama diawali titik `.`).
+- `cat .hidden` — membaca file hidden-nya; titik di awal nama itu bagian dari namanya, bukan akhiran.
+
 **Penjelasan:** `-a` dari `ls -la` = *all*, menampilkan file yang diawali titik. Hidden file itu bukan di-hide dari filesystem — hanya tidak ditampilkan oleh `ls` default.
 
 **Pass:** `xzTXq1rDJQVVAzdv5cHq1TQytTWufAMq`
@@ -148,6 +176,11 @@ cd inhere
 file ./*               # cek tipe semua file
 cat ./-file07          # yang bertipe "ASCII text" itu
 ```
+
+**Rincian tiap perintah:**
+- `cd inhere` — masuk ke folder `inhere` (sama seperti lab sebelumnya).
+- `file ./*` — `file` = menentukan **tipe isi** sebuah file (ASCII text, binary, gzip, dll); `.*` = semua file di direktori ini **termasuk hidden** (`*` = wildcard "nama apa pun", awalan `.` = sertakan yang hidden).
+- `cat ./-file07` — membaca file yang ternyata bertipe *ASCII text* — itulah yang berisi password.
 
 **Penjelasan:** `file` menganalisis content dan melaporin tipe datanya. Di antara banyak file binary, hanya satu yang *ASCII text* — itu tempat password-nya.
 
@@ -172,6 +205,15 @@ find . -type f -size 1033c ! -executable
 cat ./maybehere07/.file2
 ```
 
+**Rincian tiap perintah:**
+- `cd inhere` — masuk ke folder `inhere`.
+- `find . -type f -size 1033c ! -executable` — `find` = perintah pencarian file, dengan filter:
+  - `.` — titik awal pencarian: direktori saat ini (dan semua isinya, rekursif).
+  - `-type f` — hanya **file biasa** (regular file), bukan folder.
+  - `-size 1033c` — ukuran **tepat 1033 byte** (awalan `c` = satuan byte).
+  - `! -executable` — **bukan** file executable (`!` = negasi).
+- `cat ./maybehere07/.file2` — membaca file yang ditemukan `find` (hidden file di dalam folder `maybehere07`).
+
 **Penjelasan:**
 - `-type f` → hanya file (bukan direktori)
 - `-size 1033c` → ukuran tepat 1033 bytes (`c` = bytes)
@@ -195,9 +237,17 @@ find / -type f -user bandit7 -group bandit6 -size 33c 2>/dev/null
 cat /var/lib/dpkg/info/bandit7.password
 ```
 
+**Rincian tiap perintah:**
+- `find / -type f -user bandit7 -group bandit6 -size 33c 2>/dev/null` — pencarian dari **root filesystem** (`/`), dengan filter:
+  - `-user bandit7` — **owner** filenya adalah user `bandit7`.
+  - `-group bandit6` — **group** filenya adalah `bandit6`.
+  - `-size 33c` — ukuran tepat 33 byte.
+  - `2>/dev/null` — arahkan **stream error** (stream no. 2) ke `/dev/null` (seperti "lubang hitam" filesystem), supaya pesan *Permission denied* tidak mengotori hasil.
+- `cat /var/lib/dpkg/info/bandit7.password` — membaca file yang ditemukan; lokasinya di `/var/lib/dpkg/info/` (direktori info paket Debian).
+
 **Penjelasan:**
 - `2>/dev/null` → buang semua pesan "Permission denied" (error stream) biar output bersih
-- `find /` = mulai dari root, jadi bisa nemu file di mana pun di server (selama lo punya akses baca)
+- `find /` = mulai dari root, jadi bisa nemu file di mana pun di server (selama kamu punya akses baca)
 
 **Pass:** `Bmnnvf82KzQlfxgAI2d1zYbr1u9pr3E3`
 
@@ -215,6 +265,12 @@ cat /var/lib/dpkg/info/bandit7.password
 ssh bandit7@bandit.labs.overthewire.org -p 2220
 grep "millionth" data.txt
 ```
+
+**Rincian tiap perintah:**
+- `grep "millionth" data.txt` — `grep` = menapis baris teks sesuai **pattern**:
+  - `"millionth"` — pattern yang dicari (kata *millionth*).
+  - `data.txt` — file yang ditelusuri.
+  - Hanya baris yang **mengandung** pattern yang ditampilkan.
 
 **Penjelasan:** file-nya ~3 juta baris — `cat` nggak akan ketemu. `grep "millionth"` langsung tunjukin baris yang mengandung kata kuncinya.
 
@@ -234,6 +290,11 @@ grep "millionth" data.txt
 ssh bandit8@bandit.labs.overthewire.org -p 2220
 sort data.txt | uniq -u
 ```
+
+**Rincian tiap perintah:**
+- `sort data.txt` — mengurutkan baris file secara alfabetis, supaya **baris yang identik bersebelahan** (prasyarat agar `uniq` bisa bekerja).
+- `|` — **pipe**: output perintah di kiri langsung dijadikan input perintah di kanan.
+- `uniq -u` — `uniq` bekerja pada baris bersebelahan; flag `-u` (*unique*) = tampilkan **hanya baris yang muncul tepat satu kali**.
 
 **Penjelasan:**
 - `sort` → mengurutkan agar baris duplikat berdekatan (prasyarat `uniq`)
@@ -258,7 +319,11 @@ ssh bandit9@bandit.labs.overthewire.org -p 2220
 strings data.txt | grep "=="
 ```
 
-**Penjelasan:** `data.txt` di level ini isinya binary — `cat` akan bikin terminal lo berantakan. `strings` memfilter byte yang membentuk teks terbaca, lalu `grep "=="` cari yang di antara tanda `=`.
+**Rincian tiap perintah:**
+- `strings data.txt` — mengekstrak rangkaian karakter **terbaca** (default: sekurang-kurangnya 4 karakter berurutan) dari file **binary**; `cat` pada file binary akan membuat terminal kamu berantakan.
+- `| grep "=="` — kemudian menapis baris yang mengandung pattern `==` (password-nya bersembunyi di antara dua tanda `=`).
+
+**Penjelasan:** `data.txt` di level ini isinya binary — `cat` akan bikin terminal kamu berantakan. `strings` memfilter byte yang membentuk teks terbaca, lalu `grep "=="` cari yang di antara tanda `=`.
 
 **Pass:** `B0s2khmbT9u0geKuOoVGW3JZKhndE3BG`
 
@@ -281,6 +346,10 @@ base64 -d data.txt
 cat data.txt | base64 --decode
 ```
 
+**Rincian tiap perintah:**
+- `base64 -d data.txt` — **decode** file dari encoding Base64; flag `-d` = *decode* (kebalikannya `-e` = encode).
+- `cat data.txt | base64 --decode` — alternatif setara: `cat` membaca file lalu dipipe ke `base64` dengan flag bentuk panjang `--decode` (padanan `-d`).
+
 **Penjelasan:** Base64 itu **encoding**, bukan enkripsi — tidak ada kunci, tinggal decode. Output-nya langsung menampilkan password.
 
 **Pass:** `pYfOY6HwUsDj5rL9UvyhU7MCmv8vN5Ro`
@@ -300,6 +369,12 @@ ssh bandit11@bandit.labs.overthewire.org -p 2220
 cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'
 ```
 
+**Rincian tiap perintah:**
+- `cat data.txt` — membaca file berisi teks ROT13.
+- `tr` — *translate*: mengganti karakter satu-satu sesuai pasangan antar dua argumennya:
+  - `'A-Za-z'` — himpunan **input**: semua huruf A–Z (kapital) dan a–z (kecil).
+  - `'N-ZA-Mn-za-m'` — himpunan **pengganti**: A→N, B→O, …, M→Z, lalu N→A, … (rotasi 13 posisi; pola sama untuk huruf kecil).
+
 **Penjelasan:** `tr 'A-Za-z' 'N-ZA-Mn-za-m'` mengganti setiap huruf dengan pasangan ROT13-nya (A↔N, B↔O, dst). ROT13 bersifat simetris — encode dan decode-nya pakai rumus yang sama.
 
 **Pass:** `GROozWPO8QyN0mGrjUkID0WCYkZiQxrN`
@@ -312,7 +387,7 @@ cat data.txt | tr 'A-Za-z' 'N-ZA-Mn-za-m'
 
 **Konsep:** mengenali & membuka berbagai format kompresi secara berlapis: gzip, bzip2, tar.
 
-**Step-by-step (sesuai catatan lo di `bandit-lab/lv12.md`):**
+**Step-by-step (sesuai catatan kamu di `bandit-lab/lv12.md`):**
 
 ```bash
 ssh bandit12@bandit.labs.overthewire.org -p 2220
@@ -335,7 +410,15 @@ mv data8.bin data8.gz && gunzip data8.gz         # → selesai
 cat data8
 ```
 
-**Penjelasan:** siklusnya: `xxd -r` (hex → biner) → `file` (cek tipe) → ekstrak sesuai tipe → `file` lagi → ulangi. Bisa 5–10 lapis. Pitfall lo: sempat nyangkut di `data8.bz2` karena coba `bzip2 -d` padahal isinya gzip — cukup rename ke `.gz` dulu, baru `gunzip`.
+**Rincian tiap perintah (perintah baru; `file`/`mv`/`gunzip`/`bzip2 -d`/`tar -xf` sudah dijelaskan di lab sebelumnya):**
+- `D=$(mktemp -d)` — `mktemp -d` = membuat **direktori sementara** baru; `$(...)` = *command substitution*: perintah di dalam dieksekusi dulu, hasilnya (path direktori) disimpan ke variabel `D`.
+- `cp data.txt "$D"` — `cp` = *copy*: menyalin `data.txt` ke direktori sementara (file asli tidak disentuh); `"$D"` = isi variabel `D`.
+- `&&` — "dan kemudian": perintah berikutnya **hanya dijalankan kalau** perintah sebelumnya sukses.
+- `cd "$D"` — masuk ke direktori kerja sementara.
+- `xxd -r data.txt > data.bin` — `xxd -r` = *reverse*: mengubah hexdump (teks) balik menjadi **data biner**; `> data.bin` = tulis hasilnya ke file `data.bin` (menimpa jika sudah ada).
+- Siklus `file` → `mv` (ganti ekstensi) → ekstrak sesuai tipe → `file` diulang hingga hasilnya **teks biasa**, lalu `cat data8` menampilkan password.
+
+**Penjelasan:** siklusnya: `xxd -r` (hex → biner) → `file` (cek tipe) → ekstrak sesuai tipe → `file` lagi → ulangi. Bisa 5–10 lapis. Pitfall kamu: sempat nyangkut di `data8.bz2` karena coba `bzip2 -d` padahal isinya gzip — cukup rename ke `.gz` dulu, baru `gunzip`.
 
 **Pass:** `qQYQiHOBPR8zR61qxYqX45quvihF2uzk`
 
@@ -357,7 +440,15 @@ ssh -i sshkey.private bandit14@localhost -p 2220
 cat /etc/bandit_pass/bandit14
 ```
 
-**Penjelasan:** flag `-i` menentukan *identity file* (private key) untuk autentikasi. Mulai level ini ada pola baru: **bukan semua transisi pakai password** — kadang lo diberi key, kadang harus submit password ke port.
+**Rincian tiap perintah:**
+- `ls` — daftar isi direktori; di sini terlihat file `sshkey.private` (private key).
+- `ssh -i sshkey.private bandit14@localhost -p 2220` —
+  - `-i sshkey.private` — *identity file*: pakai **private key** ini untuk autentikasi, menggantikan password.
+  - `bandit14@localhost` — target = user `bandit14` di `localhost` (mesin yang sedang kamu masuki).
+  - `-p 2220` — port layanan SSH di mesin ini.
+- `cat /etc/bandit_pass/bandit14` — membaca file berisi password `bandit14` (ada di `/etc/bandit_pass/`).
+
+**Penjelasan:** flag `-i` menentukan *identity file* (private key) untuk autentikasi. Mulai level ini ada pola baru: **bukan semua transisi pakai password** — kadang kamu diberi key, kadang harus submit password ke port.
 
 **Pass:** `aaWecNkG4FhxJQxz07uiwzVP6bJiYS65`
 
@@ -378,6 +469,13 @@ echo "aaWecNkG4FhxJQxz07uiwzVP6bJiYS65" | nc localhost 30000
 nc localhost 30000   # lalu ketik password bandit14 + Enter
 ```
 
-**Penjelasan:** di level ini "server" lo sendiri yang jadi judge — port 30000 di localhost menunggu password bandit14, dan kalau benar langsung membalas dengan password bandit15. `nc` = *netcat*, tool paling dasar untuk ngobrol via port: `nc host port` untuk connect, `nc -l -p port` untuk listen.
+**Rincian tiap perintah:**
+- `echo "aaWecNkG4FhxJQxz07uiwzVP6bJiYS65"` — `echo` = mencetak teks ke output; di sini isinya password bandit14.
+- `|` — pipe: teks tersebut langsung dikirim ke perintah berikutnya.
+- `nc localhost 30000` — `nc` = *netcat*: membuka koneksi **TCP** ke port 30000 di `localhost` dan mengirim teks ke "server" di port itu.
+- `nc localhost 30000` (interaktif) — versi manual: buka koneksi, lalu ketik password + Enter.
+- Umum: `nc host port` = **connect** (klien); `nc -l -p port` = **listen** (jadi server, menunggu koneksi masuk di port itu).
+
+**Penjelasan:** di level ini "server" kamu sendiri yang jadi judge — port 30000 di localhost menunggu password bandit14, dan kalau benar langsung membalas dengan password bandit15. `nc` = *netcat*, tool paling dasar untuk ngobrol via port: `nc host port` untuk connect, `nc -l -p port` untuk listen.
 
 **Pass:** `pbLYuZtTg4MgaqfJx8jbA9gKKGqM68A7`
