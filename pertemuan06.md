@@ -1,11 +1,5 @@
 # Pertemuan 06 — HTTP, OWASP Top 10 & Klasifikasi Vulnerability
 
-> **Sumber:** MDN (Mozilla Developer Network) *Understanding HTTP* & *Overview of HTTP* · RFC 9110 *HTTP Semantics* (`httpwg.org/specs/rfc9110.html`) · Wikipedia *OSI model* (akses 22 Des 2026) · OWASP (*Open Web Application Security Project*) Top 10:2021 (`owasp.org/Top10/2021`) & 2025 (`owasp.org/Top10` + repo `OWASP/Top10`) · PortSwigger Web Security Academy · MITRE CWE · FIRST CVSS (v3.1/v4.0) · NVD (National Vulnerability Database)
-> **Dicatat:** 20 Des 2026 · **Revisi 2:** alur ajar A→G (target: pemahaman, bukan hafalan) · **Revisi 3 (22 Des 2026):** bagian A4 — HTTP dalam konteks model OSI (teori, tanpa lab) · **Revisi 4 (22 Des 2026):** semua singkatan di-ekspansi kepanjangannya di kemunculan pertama
-> **Cara baca:** tiap konsep pakai alur **A Gambaran → B Inti → C Cara kerja → D Analogi → E Contoh → F Hubungan → G Kesimpulan**. Prinsipnya: jangan cuma tahu **APA** sesuatu itu — pahami juga **MENGAPA** dan **BAGAIMANA** cara kerjanya.
-
----
-
 ## Peta satu pertemuan
 
 | # | Bagian | Isi singkat |
