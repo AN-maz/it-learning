@@ -1,7 +1,7 @@
 # Pertemuan 06 — HTTP, OWASP Top 10 & Klasifikasi Vulnerability
 
-> **Sumber:** MDN *Understanding HTTP* · RFC 9110 *HTTP Semantics* (`httpwg.org/specs/rfc9110.html`) · OWASP Top 10:2021 (`owasp.org/Top10/2021`) & 2025 (`owasp.org/Top10` + repo `OWASP/Top10`) · PortSwigger Web Security Academy · MITRE CWE · FIRST CVSS (v3.1/v4.0) · NVD
-> **Dicatat:** 20 Des 2026 · **Revisi 2:** alur ajar A→G (target: pemahaman, bukan hafalan)
+> **Sumber:** MDN *Understanding HTTP* & *Overview of HTTP* · RFC 9110 *HTTP Semantics* (`httpwg.org/specs/rfc9110.html`) · Wikipedia *OSI model* (akses 22 Des 2026) · OWASP Top 10:2021 (`owasp.org/Top10/2021`) & 2025 (`owasp.org/Top10` + repo `OWASP/Top10`) · PortSwigger Web Security Academy · MITRE CWE · FIRST CVSS (v3.1/v4.0) · NVD
+> **Dicatat:** 20 Des 2026 · **Revisi 2:** alur ajar A→G (target: pemahaman, bukan hafalan) · **Revisi 3 (22 Des 2026):** bagian A4 — HTTP dalam konteks model OSI (teori, tanpa lab)
 > **Cara baca:** tiap konsep pakai alur **A Gambaran → B Inti → C Cara kerja → D Analogi → E Contoh → F Hubungan → G Kesimpulan**. Prinsipnya: jangan cuma tahu **APA** sesuatu itu — pahami juga **MENGAPA** dan **BAGAIMANA** cara kerjanya.
 
 ---
@@ -13,6 +13,7 @@
 | A1 | HTTP — Request & Response | struktur pesan, method, status code, header |
 | A2 | HTTP — Stateless & Sesi | cookie → session → token (jembatan ke auth vuln) |
 | A3 | HTTP — yang penting buat security | security header, CORS, cache poisoning, request smuggling |
+| A4 | HTTP dalam konteks model OSI | posisi L7, 7 lapisan (garis besar), enkapsulasi, HTTPS/TLS, diagnosis per layer |
 | B1 | OWASP Top 10:2021 | A01–A10 (kelas risiko) |
 | B2 | OWASP 2025 vs 2021 | apa yang berubah |
 | C1 | Taksonomi | CWE vs CVE vs CVSS vs EPSS |
@@ -158,6 +159,86 @@ Langsung nyambung ke OWASP **A01** (access control) dan **A05** (misconfiguratio
 
 ### G. Kesimpulan
 Layer HTTP bukan cuma "kirim data" — header, origin, cache, dan cara parsing request adalah **permukaan serangannya**. Setting yang benar di sini menutup banyak vuln sebelum payload sempat masuk.
+
+---
+
+## A4 / HTTP dalam konteks model OSI (revisi 3)
+
+> Penambahan: posisi protokol HTTP di dalam model lapisan OSI — teori, tanpa lab.
+
+### A. Gambaran sederhana
+Bagian A1–A3 menjelaskan *apa* HTTP dan *bagaimana* ia bekerja. Bagian ini menjawab pertanyaan di atasnya: **di mana** HTTP berada dalam arsitektur jaringan secara keseluruhan, dan apa implikasinya bagi diagnosis masalah serta analisis serangan.
+
+### B. Inti konsep
+**OSI** (kepanjangan: *Open Systems Interconnection*) adalah **model referensi** — suatu kerangka konseptual, bukan protokol — yang diterbitkan **ISO** (*International Organization for Standardization*, organisasi standar internasional) pada tahun 1984 sebagai standar **ISO/IEC 7498-1**. Model ini menggambarkan komunikasi antara dua sistem sebagai **tujuh lapisan abstraksi**: setiap lapisan melayani lapisan di atasnya dan dilayani oleh lapisan di bawahnya, mulai dari transmisi bit di media fisik (lapisan 1) hingga data aplikasi (lapisan 7).
+
+Perlu dibedakan dua hal: **model referensi** (OSI) adalah kerangka untuk mempelajari dan mendiskusikan arsitektur jaringan, sedangkan **model implementasi** (suku protokol **TCP/IP**, *Transmission Control Protocol/Internet Protocol*) adalah yang benar-benar dijalankan internet. HTTP berjalan di atas model implementasi, namun pembicaraannya memakai kosakata model referensi.
+
+### C. Bagaimana cara kerjanya
+
+**C1. Tujuh lapisan (garis besar).** Setiap lapisan menambah satu fungsi spesifik; hanya lapisan 7 yang membawa isi aplikasi.
+
+| # | Lapisan | Fungsi inti | Contoh protokol |
+|---|---------|-------------|-----------------|
+| 7 | **Aplikasi** | antarmuka antara aplikasi dengan layanan jaringan; menentukan format pesan | **HTTP**, HTTPS, DNS, SMTP |
+| 6 | **Presentasi** | penerjemahan format data, kompresi, dan enkripsi | — (praktisnya dipegang oleh TLS, lihat C4) |
+| 5 | **Sesi** | membuka, mengelola, dan menutup *sesi* komunikasi antar aplikasi | — (praktisnya dipegang mekanisme lapisan lain) |
+| 4 | **Transport** | pengiriman *end-to-end*, penomoran segmen, dan pemulihan kesalahan | **TCP** (andal, berorientasi koneksi), **UDP** |
+| 3 | **Jaringan** | pengalamatan logis (alamat **IP**) dan perutean (*routing*) antar jaringan | **IPv4**, IPv6, ICMP |
+| 2 | **Tautan Data** | pengalamatan fisik (alamat **MAC**) antar dua perangkat pada tautan yang sama; pembentukan *frame* | **Ethernet**, Wi-Fi (802.11) |
+| 1 | **Fisik** | transmisi **bit** dalam bentuk sinyal listrik, cahaya, atau gelombang radio | kabel tembaga, serat optik |
+
+**C2. Posisi HTTP.** HTTP adalah protokol **lapisan aplikasi (7)**: ia menentukan *isi dan format* pesan (method, header, status code, body), tetapi **tidak menentukan cara data sampai** — tugas itu sepenuhnya didelegasikan ke lapisan di bawahnya. MDN merumuskannya: "HTTP is on top, at the application layer ... the underlying layers are mostly irrelevant to the description of HTTP." Dalam praktik, HTTP diangkut **TCP** — port **80** untuk HTTP tanpa enkripsi (*clear-text*), port **443** untuk HTTPS; secara teori protokol transport andal apa pun dapat dipakai.
+
+**C3. Perjalanan satu request: enkapsulasi.** Saat browser mengirim `GET /api/produk/123 HTTP/1.1`, pesan itu turun lapisan demi lapisan; **setiap lapisan membungkus pesan dari lapisan di atasnya dengan header miliknya sendiri** (proses ini disebut **enkapsulasi**):
+
+| Lapisan | Yang ditambahkan | Alamat / penanda yang dipakai |
+|---------|------------------|------------------------------|
+| 7 Aplikasi | pesan HTTP utuh (start line + header + body) | — (isi pesan) |
+| 4 Transport | header **TCP**: port asal, port tujuan, nomor urut (*sequence number*), pengakuan (*acknowledgment*) | port, mis. `49152 → 443` |
+| 3 Jaringan | header **IP**: alamat asal, alamat tujuan, *Time To Live* (TTL) | alamat **IP**, mis. `192.168.1.10 → 142.250.8.46` |
+| 2 Tautan Data | *frame* Ethernet: alamat **MAC** asal & tujuan + trailer | **MAC**, mis. MAC host → MAC router |
+| 1 Fisik | deretan **bit** (sinyal di media) | — |
+
+Di sisi penerima, prosesnya **berkebalikan** (**dekapsulasi**): setiap lapisan membuka bungkaman, membaca header-nya, lalu menyerahkan isi ke lapisan di atasnya. Inilah alasan tampilan **Wireshark**: satu *frame* memperlihatkan header Ethernet, IP, TCP, **dan** HTTP secara bersamaan.
+
+**C4. HTTPS dan posisi TLS.** **TLS** (*Transport Layer Security*) adalah protokol yang **mengenkripsi** koneksi; ia menggantikan **SSL** (*Secure Sockets Layer*) yang sudah dinyatakan usang. Dalam model referensi, enkripsi adalah tugas **lapisan presentasi (6)**; namun TLS versi modern diimplementasikan **di atas TCP (lapisan 4)** dan di bawah HTTP (lapisan 7). Dampak praktisnya: pengamat di lapisan 1–4 hanya dapat melihat **alamat IP, port, dan metadata** — isi pesan HTTP (lapisan 7) **tidak dapat dibaca** karena terenkripsi. Inilah fungsi utama HTTPS, dan alasan HSTS (A3) memaksa penggunaannya.
+
+### D. Analogi (dengan mapping)
+Satu analogi utuh: **mengirim surat lewat layanan pos**.
+- Isi surat = pesan **HTTP** (lapisan 7) — hanya penerima yang memahaminya.
+- Amplop berisi nomor resi = header **TCP** (lapisan 4) — resi menjamin surat sampai utuh dan berurutan; bila segmen hilang, pos mengirim ulang (*retransmisi*).
+- Alamat lengkap pada amplop + pemilahan di kantor pos = alamat **IP** + perutean (lapisan 3) — menentukan jalur antar wilayah.
+- Kurir yang mengantar antar dua titik pada tautan terakhir = alamat **MAC** / Ethernet (lapisan 2) — hanya mengetahui perangkat asal dan tujuan pada tautan yang sama.
+- Jalan, truk, dan jaringan kabel = **lapisan fisik** (1) — media tempat bit berjalan.
+- Surat dikunci dalam brankas terenkripsi = **TLS/HTTPS** — kantor pos dan kurir tahu *ke mana* surat dikirim (metadata), tetapi **tidak dapat mengetahui isinya**.
+
+### E. Contoh (Node/Express + diagnosis)
+**E1. Diagnosis: gejala menentukan lapisan yang dicek** (urutan bawah–atas; polanya sudah ada di pertemuan02):
+
+| Gejala | Lapisan yang dicurigai |
+|---|---|
+| `ping` tidak membalas | L1–L3 (fisik, tautan data, perutean) |
+| `curl: (7) Connection refused` pada port 443 | **L4** — port tidak didengar: layanan di server mati (bukan masalah jaringan) |
+| `curl: (6) Could not resolve host` | **L7** — **DNS** gagal (resolusi nama, bukan TCP) |
+| Koneksi terbentuk, tetapi data tidak selesai | L4 (keandalan TCP) atau L7 (logika aplikasi) |
+
+**E2. Siapa yang melihat apa.** Server Node/Express di `192.168.1.50:3000` menerima request dari `192.168.1.10:49152`:
+- Router di rumah hanya membaca **header Ethernet (L2) + IP (L3)**: ia meneruskan *frame*, tidak membuka TCP maupun HTTP.
+- ISP dapat memblokir atau memantau berdasarkan **alamat IP + port (L3–L4)** — inilah lapisan yang dapat diserang dengan **pemindaian port** (*port scanning*) dan **DDoS** (*Distributed Denial of Service*; lihat pertemuan02).
+- Isi request `GET /api/produk/123` (L7) hanya dapat dibaca server tujuan — dan bila memakai TLS, **tidak dapat dibaca oleh pihak mana pun** di antara keduanya.
+
+```js
+// Tanpa TLS: header & body request terbaca di setiap router di jalur.
+// Dengan TLS: yang terlihat hanya alamat IP, port 443, dan metadata; isi terenkripsi.
+app.get('/api/produk/:id', (req, res) => res.json({ id: req.params.id }));
+```
+
+### F. Hubungan
+Bagian ini adalah "peta" bagi A1–A3: A1 (request/response) dan A2 (cookie/sesi) hidup di **L7**; A3 (security header, CORS, HSTS) mengatur perilaku **L7**; dan TLS (C4) adalah kontrol yang membuat isi L7 tertutup dari L1–L4. Serangan per lapisan di pertemuan02 (penyadapan/*sniffing*, *man-in-the-middle*, pemindaian port, DDoS) kini punya alamat eksak: masing-masing menyerang fungsi spesifik pada tabel C1.
+
+### G. Kesimpulan
+OSI adalah **model referensi** 7 lapisan (ISO/IEC 7498-1, 1984); TCP/IP adalah **model implementasi**-nya. HTTP murni protokol **lapisan 7**: ia mengurus *isi* pesan, sedangkan lapisan 4–1 mengurus *sampainya* pesan. **HTTPS = HTTP + TLS di atas TCP** — itulah yang membuat isi L7 tidak dapat dibaca oleh pengamat di lapisan di bawahnya. Memahami pemetaan ini membuat diagnosis (gejala → lapisan) dan analisis serangan (lapisan → jenis serangan) menjadi terarah, bukan tebakan.
 
 ---
 
@@ -398,6 +479,13 @@ OWASP = kelas (makro); bagian ini = vuln spesifiknya (mikro). Mulai dari SQLi/XS
 | **SSTI** | Server-Side Template Injection — input ke template engine → RCE. |
 | **Insecure deserialization** | deserialize objek dari input user → RCE (CWE-502). |
 | **Request smuggling** | dua server mem-parsing request beda → payload disisipkan ke sesi user lain. |
+| **OSI** | *Open Systems Interconnection* — model referensi 7 lapisan (ISO/IEC 7498-1, 1984); kerangka konsep, bukan protokol. |
+| **ISO** | *International Organization for Standardization* — organisasi standar internasional. |
+| **TCP** | *Transmission Control Protocol* — protokol transport andal, berorientasi koneksi; mengangkut HTTP (port 80) dan HTTPS (port 443). |
+| **TLS** | *Transport Layer Security* — protokol enkripsi di atas TCP; pengganti SSL; fondasi HTTPS. |
+| **SSL** | *Secure Sockets Layer* — pendahulu TLS; sudah dinyatakan usang. |
+| **MAC** | *Media Access Control* — alamat fisik per kartu jaringan; dipakai di lapisan 2 (tautan data). |
+| **Enkapsulasi** | proses tiap lapisan membungkus data dari lapisan di atasnya dengan header miliknya sendiri saat mengirim (kebalikannya: dekapsulasi). |
 
 ## Quiz (recall)
 
@@ -409,10 +497,14 @@ OWASP = kelas (makro); bagian ini = vuln spesifiknya (mikro). Mulai dari SQLi/XS
 6. Apa bedanya **session-based** vs **token-based (JWT)**, dan mana yang lebih sulit "dicabut" oleh server?
 7. Sebutkan 3 flag cookie penting (`httpOnly`, `secure`, `sameSite`) dan vuln apa yang masing-masing mencegah?
 8. **CWE-89** itu nama *apaaan*? Berikan 1 contoh **CVE** yang masuk ke kelas itu (jika kamu tahu).
+9. HTTP berada di lapisan OSI ke berapa? Sebutkan 2 tugas yang **bukan** tanggung jawab lapisan 7, beserta lapisan yang menyediakannya.
+10. Jelaskan **enkapsulasi** pada satu request `GET`: header apa yang ditambahkan di lapisan 4, 3, dan 2, beserta alamat/penanda yang dipakai di masing-masing lapisan?
+11. Kenapa pengamat di jaringan (router/ISP) tidak dapat membaca isi request **HTTPS**? Protokol apa yang mengontrol hal itu, dan di lapisan mana ia diimplementasikan?
 
 ## Sumber
 
-- **HTTP** — [MDN: Understanding HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides) · [MDN: HTTP messages](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages) · [MDN: Status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status) · [RFC 9110](https://httpwg.org/specs/rfc9110.html)
+- **HTTP** — [MDN: Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview) · [MDN: Understanding HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides) · [MDN: HTTP messages](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages) · [MDN: Status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status) · [RFC 9110](https://httpwg.org/specs/rfc9110.html)
+- **Model OSI / lapisan** — [Wikipedia: OSI model](https://en.wikipedia.org/wiki/OSI_model) (akses 22 Des 2026) · [IBM: OSI model](https://www.ibm.com/think/topics/osi-model) *[belum diverifikasi]*
 - **OWASP Top 10:2021** — [owasp.org/Top10/2021](https://owasp.org/Top10/2021) · [repo OWASP/Top10 (2021)](https://github.com/OWASP/Top10/tree/master/2021/docs/en)
 - **OWASP Top 10:2025** — [owasp.org/Top10](https://owasp.org/Top10) · [repo OWASP/Top10 (2025)](https://github.com/OWASP/Top10/tree/master/2025/docs/en) · [GitLab: what changed in 2025](https://about.gitlab.com/blog/2025-owasp-top-10-whats-changed-and-why-it-matters/)
 - **Vuln standar / lab** — [PortSwigger Web Security Academy](https://portswigger.net/web-security)

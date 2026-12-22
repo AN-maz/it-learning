@@ -27,7 +27,7 @@ Modul yang mendasari sertifikat ini ada di [cyber-academy/](cyber-academy/) — 
 | 03 | Pengantar Peretasan Etis + Lab DVWA | [pertemuan03.md](pertemuan03.md) | ✅ teori + lab terverifikasi |
 | 04 | Bandit Lab — OverTheWire *Bandit* Wargame (Level 0 → 15, 3 fase: dasar file, pencarian & teks, kripto & jaringan) | [pertemuan04.md](pertemuan04.md) · [bandit-lab/](bandit-lab/) | ✅ selesai lv0–15 · pass terverifikasi via SSH |
 | 05 | Cyber Academy — *Introduction to Information Security* (pengertian security, CIA triad, kontrol, 3 pilar, mengapa penting) | [01-introduction](cyber-academy/01-introduction.md) · [02-cia](cyber-academy/02-cia.md) | ✅ selesai + 🎓 bersertifikat |
-| 06 | Web App Security — HTTP (request/response, sesi) · OWASP Top 10:2021 + diff 2025 · klasifikasi vuln (CWE/CVE/CVSS/EPSS) + katalog vuln standar | [pertemuan06.md](pertemuan06.md) | ✅ selesai (teori + tautan lab) |
+| 06 | Web App Security — HTTP (request/response, sesi, posisi di model OSI: 7 lapisan, enkapsulasi, HTTPS/TLS) · OWASP Top 10:2021 + diff 2025 · klasifikasi vuln (CWE/CVE/CVSS/EPSS) + katalog vuln standar | [pertemuan06.md](pertemuan06.md) | ✅ selesai (teori + tautan lab) |
 
 ## Struktur
 
