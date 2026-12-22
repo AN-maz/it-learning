@@ -1,6 +1,6 @@
 # Pertemuan 06 — HTTP, OWASP Top 10 & Klasifikasi Vulnerability
 
-> **Sumber:** MDN *Understanding HTTP* & *Overview of HTTP* · RFC 9110 *HTTP Semantics* (`httpwg.org/specs/rfc9110.html`) · Wikipedia *OSI model* (akses 22 Des 2026) · OWASP Top 10:2021 (`owasp.org/Top10/2021`) & 2025 (`owasp.org/Top10` + repo `OWASP/Top10`) · PortSwigger Web Security Academy · MITRE CWE · FIRST CVSS (v3.1/v4.0) · NVD
+> **Sumber:** MDN (Mozilla Developer Network) *Understanding HTTP* & *Overview of HTTP* · RFC 9110 *HTTP Semantics* (`httpwg.org/specs/rfc9110.html`) · Wikipedia *OSI model* (akses 22 Des 2026) · OWASP (*Open Web Application Security Project*) Top 10:2021 (`owasp.org/Top10/2021`) & 2025 (`owasp.org/Top10` + repo `OWASP/Top10`) · PortSwigger Web Security Academy · MITRE CWE · FIRST CVSS (v3.1/v4.0) · NVD (National Vulnerability Database)
 > **Dicatat:** 20 Des 2026 · **Revisi 2:** alur ajar A→G (target: pemahaman, bukan hafalan) · **Revisi 3 (22 Des 2026):** bagian A4 — HTTP dalam konteks model OSI (teori, tanpa lab)
 > **Cara baca:** tiap konsep pakai alur **A Gambaran → B Inti → C Cara kerja → D Analogi → E Contoh → F Hubungan → G Kesimpulan**. Prinsipnya: jangan cuma tahu **APA** sesuatu itu — pahami juga **MENGAPA** dan **BAGAIMANA** cara kerjanya.
 
@@ -33,12 +33,12 @@ Alurnya sengaja: **HTTP dulu** (biar paham "alat"-nya) → **OWASP** (peta risik
 Bayangin kamu mau nanya sesuatu ke tetangga di seberang jalan. Kamu teriak (kirim pertanyaan), tetangga mendengar, lalu teriak balik (jawab). Tiap nanya, kamu harus menyebut lagi siapa kamu dan mau tanya apa — tidak ada "ingat-ingatan". Web itu persis gini: browser "teriak" ke server, server "teriak balik".
 
 ### B. Inti konsep
-HTTP itu protokol **request/response** di atas TCP. Klien (browser) mengirim **request**, server membalas **response**. Tiap pesan terdiri dari 3 blok: **start line → header → body**.
+HTTP (*Hypertext Transfer Protocol*) itu protokol **request/response** di atas TCP (*Transmission Control Protocol*). Klien (browser) mengirim **request**, server membalas **response**. Tiap pesan terdiri dari 3 blok: **start line → header → body**.
 
 ### C. Bagaimana cara kerjanya
 1. Browser mengirim **request**: `METHOD + alamat + versi` (mis. `GET /api/produk/123 HTTP/1.1`) + header (cookie, user-agent) + body (khusus POST/PUT).
 2. Server **membaca** request itu, **memproses** (mis. query ke database), lalu **membalas**.
-3. Balasan = **status line** (`HTTP/1.1 200 OK`) + header + body (isinya, mis. JSON).
+3. Balasan = **status line** (`HTTP/1.1 200 OK`) + header + body (isinya, mis. JSON — *JavaScript Object Notation*).
 4. Browser menerima dan menampilkannya ke user. Satu putaran selesai.
 
 Metode yang umum: `GET` (baca), `POST` (kirim/bikin), `PUT` (ganti utuh), `PATCH` (ganti sebagian), `DELETE` (hapus). Status code ada 5 kelas: `1xx` informasi, `2xx` sukses (`200`/`201`/`204`), `3xx` redirect (`301`/`302`), `4xx` salah klien (`400`/`401`/`403`/`404`/`429`), `5xx` salah server (`500`/`502`/`503`).
@@ -88,7 +88,7 @@ Supaya server bisa mengenali "ini masih orang yang sama", dipakai **cookie** + *
 3. Setiap request berikutnya, browser otomatis ikut mengirim `Cookie: sid=abc123`.
 4. Server membaca `sid`, mengecek ke store (DB/Redis) → tahu ini user mana dan izinnya apa.
 
-Ada dua model: **session-based** (`sid` = pointer ke data di server, bisa dihapus saat logout) dan **token-based/JWT** (klaimnya ada di token yang ditandatangani; server tidak perlu menyimpan).
+Ada dua model: **session-based** (`sid` = pointer ke data di server, bisa dihapus saat logout) dan **token-based/JWT** (*JSON Web Token* — klaimnya ada di token yang ditandatangani; server tidak perlu menyimpan).
 
 ### D. Analogi (dengan mapping)
 Bayangin **gelang keanggotaan di gym**:
@@ -101,9 +101,9 @@ Bayangin **gelang keanggotaan di gym**:
 ### E. Contoh teknis (Node/Express)
 ```js
 res.cookie('sid', req.sessionID, {
-  httpOnly: true,   // JS di browser ga bisa baca -> anti curi cookie lewat XSS
-  secure: true,     // cuma dikirim lewat HTTPS
-  sameSite: 'Lax'   // browser ga ikut kirim di request lintas-situs -> anti CSRF
+  httpOnly: true,   // JS di browser ga bisa baca -> anti curi cookie lewat XSS (Cross-Site Scripting)
+  secure: true,     // cuma dikirim lewat HTTPS (HTTP Secure)
+  sameSite: 'Lax'   // browser ga ikut kirim di request lintas-situs -> anti CSRF (Cross-Site Request Forgery)
 }).send({ ok: true });
 ```
 - `httpOnly` = cookie tidak bisa dibaca `document.cookie` (mitigasi XSS yang mencuri cookie).
@@ -127,9 +127,9 @@ Banyak "kebocoran" web itu bukan gara-gara password lemah, tapi gara-gara **head
 Ada 4 hal di layer HTTP yang kalau salah setting langsung menjadi lubang: **security header**, **CORS**, **web cache poisoning**, dan **HTTP request smuggling.**
 
 ### C. Bagaimana cara kerjanya (satu-satu)
-- **Security header** = baris di response yang "menutup" serangan tertentu (CSP anti-XSS, X-Frame-Options anti-clickjacking, HSTS memaksa HTTPS).
-- **CORS** = aturan "situs mana yang boleh membaca response API-mu". Default browser: hanya situs yang sama (same-origin). Kalau di-set `*` sambil boleh membawa auth → **siapa pun** bisa memanggil dan membaca data-mu.
-- **Cache poisoning** = penyerang "meracuni" cache (CDN/proxy) sekali, lalu **response beracun itu yang disajikan ke user lain** tanpa perlu men-XSS mereka satu-satu.
+- **Security header** = baris di response yang "menutup" serangan tertentu (CSP — *Content Security Policy* — anti-XSS, X-Frame-Options anti-clickjacking, HSTS — *HTTP Strict Transport Security* — memaksa HTTPS).
+- **CORS** (*Cross-Origin Resource Sharing*) = aturan "situs mana yang boleh membaca response API-mu" (API = *Application Programming Interface*). Default browser: hanya situs yang sama (same-origin). Kalau di-set `*` sambil boleh membawa auth → **siapa pun** bisa memanggil dan membaca data-mu.
+- **Cache poisoning** = penyerang "meracuni" cache (CDN — *Content Delivery Network* — /proxy) sekali, lalu **response beracun itu yang disajikan ke user lain** tanpa perlu men-XSS mereka satu-satu.
 - **Request smuggling** = dua server di stack (proxy + origin) **mem-parsing request dengan cara berbeda** → penyerang menyisipkan payload yang "menjadi body" di proxy tapi "menjadi header" di origin → **sesi user A jadi user B.**
 
 ### D. Analogi (mapping — untuk CORS)
@@ -183,9 +183,9 @@ Perlu dibedakan dua hal: **model referensi** (OSI) adalah kerangka untuk mempela
 | 7 | **Aplikasi** | antarmuka antara aplikasi dengan layanan jaringan; menentukan format pesan | **HTTP**, HTTPS, DNS, SMTP |
 | 6 | **Presentasi** | penerjemahan format data, kompresi, dan enkripsi | — (praktisnya dipegang oleh TLS, lihat C4) |
 | 5 | **Sesi** | membuka, mengelola, dan menutup *sesi* komunikasi antar aplikasi | — (praktisnya dipegang mekanisme lapisan lain) |
-| 4 | **Transport** | pengiriman *end-to-end*, penomoran segmen, dan pemulihan kesalahan | **TCP** (andal, berorientasi koneksi), **UDP** |
-| 3 | **Jaringan** | pengalamatan logis (alamat **IP**) dan perutean (*routing*) antar jaringan | **IPv4**, IPv6, ICMP |
-| 2 | **Tautan Data** | pengalamatan fisik (alamat **MAC**) antar dua perangkat pada tautan yang sama; pembentukan *frame* | **Ethernet**, Wi-Fi (802.11) |
+| 4 | **Transport** | pengiriman *end-to-end*, penomoran segmen, dan pemulihan kesalahan | **TCP** (andal, berorientasi koneksi), **UDP** (*User Datagram Protocol*) |
+| 3 | **Jaringan** | pengalamatan logis (alamat **IP** — *Internet Protocol*) dan perutean (*routing*) antar jaringan | **IPv4**, IPv6, ICMP (*Internet Control Message Protocol*) |
+| 2 | **Tautan Data** | pengalamatan fisik (alamat **MAC** — *Media Access Control*) antar dua perangkat pada tautan yang sama; pembentukan *frame* | **Ethernet**, Wi-Fi (802.11) |
 | 1 | **Fisik** | transmisi **bit** dalam bentuk sinyal listrik, cahaya, atau gelombang radio | kabel tembaga, serat optik |
 
 **C2. Posisi HTTP.** HTTP adalah protokol **lapisan aplikasi (7)**: ia menentukan *isi dan format* pesan (method, header, status code, body), tetapi **tidak menentukan cara data sampai** — tugas itu sepenuhnya didelegasikan ke lapisan di bawahnya. MDN merumuskannya: "HTTP is on top, at the application layer ... the underlying layers are mostly irrelevant to the description of HTTP." Dalam praktik, HTTP diangkut **TCP** — port **80** untuk HTTP tanpa enkripsi (*clear-text*), port **443** untuk HTTPS; secara teori protokol transport andal apa pun dapat dipakai.
@@ -220,7 +220,7 @@ Satu analogi utuh: **mengirim surat lewat layanan pos**.
 |---|---|
 | `ping` tidak membalas | L1–L3 (fisik, tautan data, perutean) |
 | `curl: (7) Connection refused` pada port 443 | **L4** — port tidak didengar: layanan di server mati (bukan masalah jaringan) |
-| `curl: (6) Could not resolve host` | **L7** — **DNS** gagal (resolusi nama, bukan TCP) |
+| `curl: (6) Could not resolve host` | **L7** — **DNS** (*Domain Name System*) gagal (resolusi nama, bukan TCP) |
 | Koneksi terbentuk, tetapi data tidak selesai | L4 (keandalan TCP) atau L7 (logika aplikasi) |
 
 **E2. Siapa yang melihat apa.** Server Node/Express di `192.168.1.50:3000` menerima request dari `192.168.1.10:49152`:
@@ -247,7 +247,7 @@ OSI adalah **model referensi** 7 lapisan (ISO/IEC 7498-1, 1984); TCP/IP adalah *
 ## B1 / OWASP Top 10:2021 (A01–A10)
 
 ### A. Gambaran sederhana
-Setiap tahun ada ribuan aplikasi web yang dibobol. Kalau kamu minta data "yang paling sering bikin bocor", komunitas OWASP merangkumnya menjadi **10 kategori risiko** — bukan 10 bug, tapi **10 kelas masalah**.
+Setiap tahun ada ribuan aplikasi web yang dibobol. Kalau kamu minta data "yang paling sering bikin bocor", komunitas OWASP (*Open Web Application Security Project*) merangkumnya menjadi **10 kategori risiko** — bukan 10 bug, tapi **10 kelas masalah**.
 
 ### B. Inti konsep
 OWASP Top 10 = **10 kategori risiko keamanan web app paling kritis dan paling sering terjadi**, disusun komunitas OWASP dari data riil (500rb+ aplikasi; disumbangkan HackerOne, Bugcrowd, Veracode, dll).
@@ -261,7 +261,7 @@ OWASP Top 10 = **10 kategori risiko keamanan web app paling kritis dan paling se
 | **A04** | Insecure Design | desainnya ga punya kontrol keamanan | CWE-757 |
 | **A05** | Security Misconfiguration | config default/lemah, error verbose, CORS `*`. **XXE masuk sini** | CWE-16, CWE-611 |
 | **A06** | Vulnerable & Outdated Components | pakai library yang punya CVE terbuka, ga di-update | CWE-1104, CWE-1106 |
-| **A07** | Identification & Authentication Failures | login lemah: credential stuffing, ga ada MFA, reset bocor | CWE-287, CWE-798 |
+| **A07** | Identification & Authentication Failures | login lemah: credential stuffing, ga ada MFA (*Multi-Factor Authentication*), reset bocor | CWE-287, CWE-798 |
 | **A08** | Software & Data Integrity Failures | percaya ke data/kode yang belum di-verifikasi (deserialization) | CWE-502, CWE-345 |
 | **A09** | Security Logging & Monitoring Failures | ga ada log/alert → insiden ga ketahuan | CWE-778 |
 | **A10** | Server-Side Request Forgery (SSRF) | server di-bikin request ke URL user-supply → nembak internal | CWE-918 |
@@ -274,13 +274,13 @@ Bayangin **daftar 10 "jenis" kecelakaan yang paling sering bikin orang masuk UGD
 
 ### E. Dua kategori yang wajib kamu paham dalam
 **A01 — Broken Access Control** (#1, paling sering).
-- Inti: user bisa mengakses/melakukan aksi **di luar izinnya** — membuka halaman admin tanpa login, atau mengedit akun orang lain dengan mengganti `:id` (**IDOR**).
+- Inti: user bisa mengakses/melakukan aksi **di luar izinnya** — membuka halaman admin tanpa login, atau mengedit akun orang lain dengan mengganti `:id` (**IDOR** — *Insecure Direct Object Reference*).
 - Contoh: `app.get('/api/pesanan/:id')` mencari `WHERE id=$1` **tanpa** mengecek `pesanan.user_id === req.user.id` → user A mengganti `:id` dengan milik user B dan mendapat datanya.
 - Prevent: *deny by default*; cek kepemilikan di **server-side** (domain model), bukan terima begitu saja dari user; invalidasi sesi saat logout; rate-limit API.
 
 **A03 — Injection.**
 - Inti: input user tidak di-treat sebagai *data*, malah **dieksekusi interpreter** (DB / shell / browser). **XSS ikut di kategori ini** (2021).
-- Contoh: `db.query("SELECT * FROM produk WHERE kat='"+req.query.kat+"'")` → user mengirim `kat = ' OR '1'='1` → **SQLi**, seluruh tabel terbaca.
+- Contoh: `db.query("SELECT * FROM produk WHERE kat='"+req.query.kat+"'")` → user mengirim `kat = ' OR '1'='1` → **SQLi** (*SQL Injection*), seluruh tabel terbaca.
 - Prevent: **parameterized query** (`$1`/`?`), output-encoding untuk HTML (anti XSS), dan jangan pernah meng-concat input user ke query/kode.
 
 (Sembilan kategori sisanya ada di tabel C — A02, A04, A05, A06, A07, A08, A09, A10. A06 = mindset `npm audit` dari pertemuan01; A07 = lab "password reset poisoning" yang sudah kamu selesaikan.)
@@ -344,11 +344,11 @@ Keempatnya menjawab **4 pertanyaan yang berbeda** tentang satu bug: CWE = *jenis
 ### C. Bagaimana cara kerjanya
 | Label | Menjawab | Format | Dijaga oleh |
 |---|---|---|---|
-| **CWE** | *Jenis* kelemahan apa di baliknya? | `CWE-89` | MITRE (900+ entry) |
-| **CVE** | *Instansinya* yang mana (produk+versi+tanggal)? | `CVE-2021-44228` | MITRE + CISA (300rb+ ID) |
-| **CVSS** | *Seberapa berat* (skor 0.0–10.0)? | `9.8 (Critical)` + vector | FIRST.org (v3.1 & v4.0) |
-| **EPSS** | *Seberapa mungkin* di-exploit dalam 30 hari? | probabilitas 0–1 | FIRST |
-| **CISA KEV** | Sedang di-exploit **saat ini**? | daftar yes/no | CISA |
+| **CWE** (*Common Weakness Enumeration*) | *Jenis* kelemahan apa di baliknya? | `CWE-89` | MITRE (900+ entry) |
+| **CVE** (*Common Vulnerabilities and Exposures*) | *Instansinya* yang mana (produk+versi+tanggal)? | `CVE-2021-44228` | MITRE + CISA (*Cybersecurity and Infrastructure Security Agency*) (300rb+ ID) |
+| **CVSS** (*Common Vulnerability Scoring System*) | *Seberapa berat* (skor 0.0–10.0)? | `9.8 (Critical)` + vector | FIRST (Forum of Incident Response and Security Teams) (v3.1 & v4.0) |
+| **EPSS** (*Exploit Prediction Scoring System*) | *Seberapa mungkin* di-exploit dalam 30 hari? | probabilitas 0–1 | FIRST |
+| **CISA KEV** (*Known Exploited Vulnerabilities*) | Sedang di-exploit **saat ini**? | daftar yes/no | CISA |
 
 Satu record yang lengkap: scanner menemukan bug → `CVE-2021-44228` → itu tergolong `CWE-502` → CVSS 9.8 (Critical) → EPSS 0.97 → masuk **CISA KEV** (sedang di-exploit aktif).
 
@@ -401,9 +401,9 @@ Di bawah, **4 vuln inti** (yang paling sering muncul di bug bounty dan paling ne
 - Mitigasi: `SameSite` cookie + **CSRF token** per mutasi.
 - Lab: [`lab/poc-dvwa/csrf/`](lab/poc-dvwa/csrf/).
 
-**4. SSRF (Server-Side Request Forgery)** — CWE-918 · A10 (2021) / A01 (2025)
+**4. SSRF (*Server-Side Request Forgery*)** — CWE-918 · A10 (2021) / A01 (2025)
 - Inti: server-mu dibuat **melakukan request ke URL yang di-supply user** → menembak internal service / cloud metadata.
-- Cara kerja: 1) endpoint menerima `?url=`, 2) server `fetch(url)`, 3) penyerang menyetel `url` ke `http://169.254.169.254/...`, 4) server (dari dalam VPC) mengambil kunci instance → bocor.
+- Cara kerja: 1) endpoint menerima `?url=`, 2) server `fetch(url)`, 3) penyerang menyetel `url` ke `http://169.254.169.254/...`, 4) server (dari dalam VPC — *Virtual Private Cloud*) mengambil kunci instance → bocor.
 - Analogi (mapping): kamu menyuruh **asisten (server)** "ambil surat dari alamat ini", dan kamu memberikan alamat **gudang rahasia perusahaan** — asisten tidak bisa membedakan mana yang internal, jadi ia mengambilnya untukmu.
 - Lab: [PortSwigger SSRF](https://portswigger.net/web-security/ssrf).
 
@@ -411,11 +411,11 @@ Di bawah, **4 vuln inti** (yang paling sering muncul di bug bounty dan paling ne
 Semua vuln di atas punya benang merah yang sama: **server mempercayai input yang seharusnya hanya "data"**. SQLi/XSS = data dieksekusi; CSRF/SSRF = data (URL/aksi) dipakai untuk bertindak di luar izin. Bedanya hanya *di mana* data itu disalahgunakan.
 
 ### E. Katalog lengkap (sisa: ada + link)
-- **XXE** (CWE-611, A05) — parse XML + entity eksternal → baca file internal · [PortSwigger](https://portswigger.net/web-security/xxe)
+- **XXE (*XML External Entity*)** (CWE-611, A05) — parse XML + entity eksternal → baca file internal · [PortSwigger](https://portswigger.net/web-security/xxe)
 - **Path/Directory Traversal** (CWE-22, A01) — `../../` → baca file di mana pun (`.env`, config) · [PortSwigger](https://portswigger.net/web-security/file-path-traversal) · [`lab/poc-dvwa/file-upload/`](lab/poc-dvwa/file-upload/)
-- **Insecure Deserialization** (CWE-502, A08) — deserialize objek user → RCE · [PortSwigger](https://portswigger.net/web-security/insecure-deserialization)
+- **Insecure Deserialization** (CWE-502, A08) — deserialize objek user → RCE (*Remote Code Execution*) · [PortSwigger](https://portswigger.net/web-security/insecure-deserialization)
 - **OS Command Injection** (CWE-78, A03) — input ke shell → jalankan perintah · [`lab/poc-dvwa/command-injection/`](lab/poc-dvwa/command-injection/)
-- **SSTI** (CWE-1336, A03) — input ke template engine → RCE
+- **SSTI (*Server-Side Template Injection*)** (CWE-1336, A03) — input ke template engine → RCE
 - **Clickjacking** (CWE-1021) · [PortSwigger](https://portswigger.net/web-security/clickjacking)
 - **CORS misconfiguration** · [PortSwigger](https://portswigger.net/web-security/cors)
 - **HTTP Request Smuggling** · [PortSwigger](https://portswigger.net/web-security/http-request-smuggling)
@@ -463,21 +463,21 @@ OWASP = kelas (makro); bagian ini = vuln spesifiknya (mikro). Mulai dari SQLi/XS
 
 | Istilah | Arti |
 |---|---|
-| **HTTP** | protokol request/response di atas TCP; dasar semua web. |
+| **HTTP** | *Hypertext Transfer Protocol* — protokol request/response di atas TCP; dasar semua web. |
 | **Stateless** | server tidak menyimpan konteks antar request → butuh cookie/token. |
 | **Idempotent** | method yang dikirim N kali hasilnya sama (GET/PUT/DELETE ✅, POST/PATCH ❌). |
 | **Same-origin policy** | default browser: hanya situs yang sama yang boleh mengakses resource. |
-| **CORS** | mekanisme yang *melonggarkan* same-origin policy (menentukan origin mana yang boleh membaca). |
-| **OWASP Top 10** | 10 kategori risiko web app paling kritis & sering (bukan "10 bug"). |
-| **CWE** | *kelas/jenis* kelemahan (MITRE) — `CWE-89` = SQL Injection. |
-| **CVE** | *instansi* kerentanan spesifik (produk+versi+tanggal) — `CVE-2021-44228`. |
-| **CVSS** | skor berat 0.0–10.0 (FIRST) — 9.8 = Critical. v3.1 & v4.0 berjalan beriringan. |
-| **EPSS** | probabilitas 0–1 di-eksploitasi dalam 30 hari ke depan. |
+| **CORS** | *Cross-Origin Resource Sharing* — mekanisme yang *melonggarkan* same-origin policy (menentukan origin mana yang boleh membaca). |
+| **OWASP Top 10** | OWASP (*Open Web Application Security Project*) — 10 kategori risiko web app paling kritis & sering (bukan "10 bug"). |
+| **CWE** | *Common Weakness Enumeration* — *kelas/jenis* kelemahan (MITRE) — `CWE-89` = SQL Injection. |
+| **CVE** | *Common Vulnerabilities and Exposures* — *instansi* kerentanan spesifik (produk+versi+tanggal) — `CVE-2021-44228`. |
+| **CVSS** | *Common Vulnerability Scoring System* — skor berat 0.0–10.0 (FIRST) — 9.8 = Critical. v3.1 & v4.0 berjalan beriringan. |
+| **EPSS** | *Exploit Prediction Scoring System* — probabilitas 0–1 di-eksploitasi dalam 30 hari ke depan. |
 | **IDOR** | Insecure Direct Object Reference — mengakses object orang lain via modifikasi ID (jenis A01). |
 | **SSRF** | membuat server request ke URL user-supply → menembak internal service. |
 | **XXE** | XML External Entity injection — parse XML + entity eksternal → baca file internal. |
-| **SSTI** | Server-Side Template Injection — input ke template engine → RCE. |
-| **Insecure deserialization** | deserialize objek dari input user → RCE (CWE-502). |
+| **SSTI** | *Server-Side Template Injection* — input ke template engine → RCE (*Remote Code Execution*). |
+| **Insecure deserialization** | deserialize objek dari input user → RCE (*Remote Code Execution*) (CWE-502). |
 | **Request smuggling** | dua server mem-parsing request beda → payload disisipkan ke sesi user lain. |
 | **OSI** | *Open Systems Interconnection* — model referensi 7 lapisan (ISO/IEC 7498-1, 1984); kerangka konsep, bukan protokol. |
 | **ISO** | *International Organization for Standardization* — organisasi standar internasional. |
